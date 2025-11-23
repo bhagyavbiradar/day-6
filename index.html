@@ -1,0 +1,214 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Real-Time Chat with Friends</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            background: #f4f7fa;
+            margin: 0;
+            padding: 0;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            height: 100vh;
+        }
+        .main-container {
+            display: flex;
+            background: #fff;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+            border-radius: 12px;
+            overflow: hidden;
+            width: 700px;
+            height: 500px;
+        }
+        .friends-list {
+            width: 200px;
+            background: #e9f1fb;
+            border-right: 1px solid #dde6ef;
+            display: flex;
+            flex-direction: column;
+        }
+        .friends-header {
+            background: #4a90e2;
+            color: #fff;
+            padding: 16px;
+            text-align: center;
+            font-weight: bold;
+            font-size: 1.1em;
+        }
+        .friend {
+            padding: 14px 18px;
+            cursor: pointer;
+            border-bottom: 1px solid #dde6ef;
+            transition: background 0.2s;
+        }
+        .friend.active, .friend:hover {
+            background: #d0e6ff;
+        }
+        .chat-section {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+        }
+        .chat-header {
+            background: #4a90e2;
+            color: #fff;
+            padding: 16px;
+            text-align: center;
+            font-size: 1.2em;
+            font-weight: bold;
+        }
+        .chat-messages {
+            flex: 1;
+            padding: 16px;
+            overflow-y: auto;
+            background: #f9fbfd;
+        }
+        .message {
+            margin-bottom: 12px;
+            display: flex;
+            flex-direction: column;
+        }
+        .message.user {
+            align-items: flex-end;
+        }
+        .message-text {
+            background: #e1f0ff;
+            color: #333;
+            padding: 8px 14px;
+            border-radius: 18px;
+            max-width: 75%;
+            word-break: break-word;
+            display: inline-block;
+        }
+        .message.user .message-text {
+            background: #4a90e2;
+            color: #fff;
+        }
+        .chat-input {
+            display: flex;
+            border-top: 1px solid #eee;
+            background: #fafbfc;
+        }
+        .chat-input input {
+            flex: 1;
+            border: none;
+            padding: 14px;
+            font-size: 1em;
+            border-radius: 0 0 0 10px;
+            outline: none;
+            background: transparent;
+        }
+        .chat-input button {
+            background: #4a90e2;
+            color: #fff;
+            border: none;
+            padding: 0 24px;
+            font-size: 1em;
+            cursor: pointer;
+            border-radius: 0 0 10px 0;
+            transition: background 0.2s;
+        }
+        .chat-input button:hover {
+            background: #357abd;
+        }
+    </style>
+</head>
+<body>
+    <div class="main-container">
+        <div class="friends-list">
+            <div class="friends-header">Friends</div>
+            <div class="friend active" data-friend="Alice">Alice</div>
+            <div class="friend" data-friend="Bob">Bob</div>
+            <div class="friend" data-friend="Charlie">Charlie</div>
+            <div class="friend" data-friend="Diana">Diana</div>
+        </div>
+        <div class="chat-section">
+            <div class="chat-header" id="chatHeader">Chat with Alice</div>
+            <div class="chat-messages" id="chatMessages">
+                <!-- Messages will appear here -->
+            </div>
+            <form class="chat-input" id="chatForm" autocomplete="off">
+                <input type="text" id="messageInput" placeholder="Type a message..." required />
+                <button type="submit">Send</button>
+            </form>
+        </div>
+    </div>
+    <script>
+        // Simulated chat data for each friend
+        const chatData = {
+            'Alice': [
+                { sender: 'Alice', text: 'Hey! How are you?' },
+                { sender: 'user', text: 'I am good, Alice! You?' }
+            ],
+            'Bob': [
+                { sender: 'Bob', text: 'Ready for the game tonight?' }
+            ],
+            'Charlie': [
+                { sender: 'Charlie', text: 'Don\'t forget the meeting tomorrow.' }
+            ],
+            'Diana': [
+                { sender: 'Diana', text: 'Happy Birthday!' }
+            ]
+        };
+
+        let currentFriend = 'Alice';
+        const chatForm = document.getElementById('chatForm');
+        const chatMessages = document.getElementById('chatMessages');
+        const messageInput = document.getElementById('messageInput');
+        const chatHeader = document.getElementById('chatHeader');
+        const friendEls = document.querySelectorAll('.friend');
+
+        function renderMessages(friend) {
+            chatMessages.innerHTML = '';
+            (chatData[friend] || []).forEach(msg => {
+                addMessage(msg.text, msg.sender === 'user' ? 'user' : 'bot');
+            });
+        }
+
+        function addMessage(text, sender) {
+            const msgDiv = document.createElement('div');
+            msgDiv.className = 'message ' + (sender === 'user' ? 'user' : 'bot');
+            const msgText = document.createElement('div');
+            msgText.className = 'message-text';
+            msgText.textContent = text;
+            msgDiv.appendChild(msgText);
+            chatMessages.appendChild(msgDiv);
+            chatMessages.scrollTop = chatMessages.scrollHeight;
+        }
+
+        chatForm.addEventListener('submit', function(e) {
+            e.preventDefault();
+            const text = messageInput.value.trim();
+            if (text) {
+                if (!chatData[currentFriend]) chatData[currentFriend] = [];
+                chatData[currentFriend].push({ sender: 'user', text });
+                addMessage(text, 'user');
+                messageInput.value = '';
+                // Simulate a friend response
+                setTimeout(() => {
+                    const reply = 'Echo from ' + currentFriend + ': ' + text;
+                    chatData[currentFriend].push({ sender: currentFriend, text: reply });
+                    addMessage(reply, 'bot');
+                }, 700);
+            }
+        });
+
+        friendEls.forEach(el => {
+            el.addEventListener('click', function() {
+                friendEls.forEach(f => f.classList.remove('active'));
+                this.classList.add('active');
+                currentFriend = this.getAttribute('data-friend');
+                chatHeader.textContent = 'Chat with ' + currentFriend;
+                renderMessages(currentFriend);
+            });
+        });
+
+        // Initial render
+        renderMessages(currentFriend);
+    </script>
+</body>
+</html>
